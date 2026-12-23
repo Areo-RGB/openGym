@@ -40,7 +40,8 @@ Copy the ZIP to the device, open **Exercises**, and select **Import catalogue fr
 The app installs the catalogue into its private storage and reloads. Importing another
 archive replaces the installed catalogue after the new one has been written successfully.
 Existing workout history is retained. The archive must be stored without ZIP compression,
-as produced by the export command. Allow space for both the old and new catalogue during an update.
+as produced by the export command. ZIP64 is unsupported, so the archive must stay below 4 GiB.
+Allow space for both the old and new catalogue during an update.
 
 The offline manifest declares Android's all-files access permission. On Android 11 and
 later, the user must enable **All files access** in Android Settings to grant it. The system

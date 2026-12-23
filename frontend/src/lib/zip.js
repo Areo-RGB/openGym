@@ -9,8 +9,8 @@
  *
  * What readZip refuses, and why: any compression method but "stored" (this app never writes
  * one — an archiver repacked the file), encryption, more than 2000 entries, a name with '..' or a
- * leading '/', and more than 1 GiB of entry data. zipStore uses the same entry and data limits,
- * so it cannot export a backup this app would refuse to import. ZIP64 is neither written nor read.
+ * leading '/', and more than 1 GiB of entry data by default. Callers can set higher limits
+ * for catalogues. ZIP64 is neither written nor read.
  */
 
 export class ZipError extends Error {
@@ -60,7 +60,7 @@ function dosTime(d) {
  * bit 11), so a name any archiver shows as written. Refuses more entries or data than readZip
  * accepts, and anything needing ZIP64.
  */
-export async function zipStore(entries, { now = new Date(), maxEntries = MAX_ENTRIES } = {}) {
+export async function zipStore(entries, { now = new Date(), maxEntries = MAX_ENTRIES, maxTotal = MAX_TOTAL } = {}) {
   if (entries.length > Math.min(maxEntries, 0xfffe)) throw new ZipError('too-many')
   const enc = new TextEncoder()
   const { time, date } = dosTime(now)
@@ -73,7 +73,7 @@ export async function zipStore(entries, { now = new Date(), maxEntries = MAX_ENT
     const size = blob.size
     if (size > LIMIT_32) throw new ZipError('too-large')
     total += size
-    if (total > MAX_TOTAL) throw new ZipError('too-large')
+    if (total > Math.min(maxTotal, LIMIT_32 - 1)) throw new ZipError('too-large')
     const crc = await crcOfBlob(blob)
     const local = new DataView(new ArrayBuffer(30))
     local.setUint32(0, 0x04034b50, true)
@@ -106,6 +106,7 @@ export async function zipStore(entries, { now = new Date(), maxEntries = MAX_ENT
     if (offset > LIMIT_32) throw new ZipError('too-large')
   }
   const cdSize = central.reduce((n, p) => n + p.byteLength, 0)
+  if (offset + cdSize + 22 > LIMIT_32) throw new ZipError('too-large')
   const end = new DataView(new ArrayBuffer(22))
   end.setUint32(0, 0x06054b50, true)
   end.setUint16(8, entries.length, true)
@@ -130,8 +131,9 @@ export async function looksLikeZip(file) {
  * or Blob) — nothing is read beyond the headers. Throws ZipError with code 'not-zip',
  * 'compressed' (repacked by an archiver), 'encrypted', 'too-many', 'bad-name' or 'too-large'.
  */
-export async function readZip(file, { maxEntries = MAX_ENTRIES } = {}) {
+export async function readZip(file, { maxEntries = MAX_ENTRIES, maxTotal = MAX_TOTAL } = {}) {
   const size = file.size
+  if (size > LIMIT_32) throw new ZipError('too-large')
   const tailStart = Math.max(0, size - EOCD_SEARCH)
   const tail = await readBytes(file, tailStart, size)
   let eocd = -1
@@ -170,7 +172,7 @@ export async function readZip(file, { maxEntries = MAX_ENTRIES } = {}) {
     if (csize !== usize) throw new ZipError('compressed')
     if (name.startsWith('/') || name.includes('\\') || name.split('/').includes('..')) throw new ZipError('bad-name')
     total += usize
-    if (total > MAX_TOTAL) throw new ZipError('too-large')
+    if (total > Math.min(maxTotal, LIMIT_32 - 1)) throw new ZipError('too-large')
     if (name.endsWith('/')) continue   // a folder entry holds nothing
     const lh = await readBytes(file, localOffset, localOffset + 30)
     const lv = new DataView(lh.buffer, lh.byteOffset, lh.byteLength)

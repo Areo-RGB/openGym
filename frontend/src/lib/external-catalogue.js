@@ -1,12 +1,12 @@
 import { Capacitor } from '@capacitor/core'
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem'
 import { readZip } from './zip.js'
+import { CATALOGUE_ARCHIVE_LIMITS, MAX_CATALOGUE_JSON_BYTES } from './catalogue-archive-limits.js'
 import { validateCataloguePack, catalogueMediaPaths } from './catalogue-pack.js'
 
 const ROOT = 'external-catalogue'
 const POINTER = 'opengym_external_catalogue_v1'
 const TOKEN = /^[a-z0-9-]+$/
-const MAX_JSON = 32 * 1024 * 1024
 const opts = path => ({ path, directory: Directory.Data })
 const current = () => {
   const token = localStorage.getItem(POINTER)
@@ -47,14 +47,14 @@ async function checkMedia(name, blob) {
 
 /** Install a store-only ZIP produced by scripts/catalogue/export-local.mjs. */
 export async function installExternalCatalogue(file, progress = () => {}) {
-  const entries = await readZip(file, { maxEntries: 10000 })
+  const entries = await readZip(file, CATALOGUE_ARCHIVE_LIMITS)
   const byName = new Map()
   for (const entry of entries) {
     if (byName.has(entry.name)) throw new Error('Duplicate archive entry')
     byName.set(entry.name, entry)
   }
   const metadata = byName.get('catalogue.json')
-  if (!metadata || metadata.size > MAX_JSON) throw new Error('Missing or oversized catalogue.json')
+  if (!metadata || metadata.size > MAX_CATALOGUE_JSON_BYTES) throw new Error('Missing or oversized catalogue.json')
   const json = await metadata.blob.text()
   const pack = validateCataloguePack(JSON.parse(json))
   const media = catalogueMediaPaths(pack)

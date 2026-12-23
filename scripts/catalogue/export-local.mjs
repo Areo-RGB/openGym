@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises'
 import { validateCatalogue } from './validate.mjs'
 import { makeCataloguePack, validateCataloguePack, catalogueMediaPaths } from '../../frontend/src/lib/catalogue-pack.js'
 import { zipStore } from '../../frontend/src/lib/zip.js'
+import { CATALOGUE_ARCHIVE_LIMITS, MAX_CATALOGUE_JSON_BYTES } from '../../frontend/src/lib/catalogue-archive-limits.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const output = process.argv[2]
@@ -21,7 +22,9 @@ const { exercises, i18n, problems } = validateCatalogue(catalogueDir)
 if (problems.length) throw new Error(problems.join('\n'))
 const v13 = JSON.parse(fs.readFileSync(path.join(root, 'frontend/src/lib/catalogue-v13-ids.json'), 'utf8'))
 const pack = validateCataloguePack(makeCataloguePack(exercises, i18n, v13))
-const entries = [{ name: 'catalogue.json', blob: new Blob([JSON.stringify(pack)], { type: 'application/json' }) }]
+const metadata = new Blob([JSON.stringify(pack)], { type: 'application/json' })
+if (metadata.size > MAX_CATALOGUE_JSON_BYTES) throw new Error('Catalogue metadata is too large')
+const entries = [{ name: 'catalogue.json', blob: metadata }]
 for (const name of catalogueMediaPaths(pack)) {
   const source = path.join(catalogueDir, name)
   if (!fs.existsSync(source)) throw new Error('Missing media: ' + source)
@@ -29,6 +32,6 @@ for (const name of catalogueMediaPaths(pack)) {
 }
 const notice = path.join(catalogueDir, 'media/NOTICE.md')
 if (fs.existsSync(notice)) entries.push({ name: 'media/NOTICE.md', blob: await fs.openAsBlob(notice) })
-const zip = await zipStore(entries, { maxEntries: 10000 })
+const zip = await zipStore(entries, CATALOGUE_ARCHIVE_LIMITS)
 await pipeline(Readable.fromWeb(zip.stream()), fs.createWriteStream(output, { flags: 'wx' }))
 console.log('Wrote ' + output + ' with ' + pack.rows.length + ' exercises')
