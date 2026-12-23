@@ -128,7 +128,8 @@ export function validateCatalogue(dir) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../catalogue')
+  const dir = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '../../catalogue'))
+  if (!fs.existsSync(dir)) { console.error('Provide an existing catalogue directory.'); process.exit(1) }
   const { exercises, problems } = validateCatalogue(dir)
   if (problems.length) { console.error(problems.join('\n')); console.error(`\n${problems.length} problem(s)`); process.exit(1) }
   console.log(`catalogue OK: ${exercises.length} entries`)
