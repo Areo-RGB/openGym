@@ -1,7 +1,7 @@
 name: Offline Android APK
 on:
   push:
-    branches: [main, offline-apk-aggressive-trim]
+    branches: [main, offline-apk-aggressive-trim, external-catalogue-offline]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -38,7 +38,7 @@ jobs:
         run: npm run build:offline
       - name: Build offline Android debug APK
         working-directory: frontend/android
-        run: ./gradlew --no-daemon :app:assembleOfflineDebug
+        run: ./gradlew --no-daemon :app:testOfflineDebugUnitTest :app:assembleOfflineDebug
       - name: Assert APK has no Internet permission or network SDK
         run: bash scripts/android/check-offline.sh frontend/android/app/build/outputs/apk/offline/debug/app-offline-debug.apk
       - name: Upload APK

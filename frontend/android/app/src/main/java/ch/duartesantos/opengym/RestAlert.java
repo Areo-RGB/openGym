@@ -1,5 +1,7 @@
 package ch.duartesantos.opengym;
 
+import ch.duartesantos.opengym.feature.rest.RestCountdownPlan;
+
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;

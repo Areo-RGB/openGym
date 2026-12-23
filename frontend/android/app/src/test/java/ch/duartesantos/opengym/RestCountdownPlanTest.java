@@ -1,5 +1,7 @@
 package ch.duartesantos.opengym;
 
+import ch.duartesantos.opengym.feature.rest.RestCountdownPlan;
+
 import static org.junit.Assert.*;
 
 import org.junit.Test;

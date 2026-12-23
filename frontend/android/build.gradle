@@ -9,8 +9,7 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
-        // Kotlin, Compose and kotlinx.serialization for the Wear OS module (wear/) only; app/ stays
-        // Java and builds exactly as before.
+        // Shared Kotlin toolchain for the Android host and optional Wear OS module.
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$wear_kotlin_version"
         classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:$wear_kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-serialization:$wear_kotlin_version"
