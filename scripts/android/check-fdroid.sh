@@ -10,7 +10,7 @@
 #   scripts/android/check-fdroid.sh [path/to/fdroid.apk]
 set -euo pipefail
 given=${1:+$(realpath -m "$1")}
-cd "$(dirname "$0")/../../frontend/android"
+cd "$(dirname "$0")/../.."
 if [ -n "$given" ] && [ ! -f "$given" ]; then echo "no such APK: $1"; exit 2; fi
 
 fail=0

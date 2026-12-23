@@ -9,19 +9,21 @@ workout logging, plans and backup files.
 
 ## Build
 
+Open the repository root in Android Studio. The Android module is in `app/` and
+the Capacitor web source is in `frontend/`. See [ANDROID.md](ANDROID.md) for the source layout.
+
 Prerequisites: Node.js 26, JDK 21, Android SDK 36 and platform build tools.
 
 ```bash
 cd frontend
 npm ci
 npm run build:offline
-cd android
+cd ..
 ./gradlew :app:assembleOfflineDebug
-cd ../..
-bash scripts/android/check-offline.sh frontend/android/app/build/outputs/apk/offline/debug/app-offline-debug.apk
+bash scripts/android/check-offline.sh app/build/outputs/apk/offline/debug/app-offline-debug.apk
 ```
 
-The generated debug APK is under `frontend/android/app/build/outputs/apk/offline/debug/`.
+The generated debug APK is under `app/build/outputs/apk/offline/debug/`.
 GitHub Actions (`.github/workflows/offline-apk.yml`) builds and uploads the APK.
 
 ### Importing the catalogue

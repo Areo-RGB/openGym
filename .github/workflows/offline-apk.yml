@@ -30,6 +30,8 @@ jobs:
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+      - name: Check Android project layout
+        run: node --test scripts/android/check-layout.test.mjs
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci --no-audit --no-fund
@@ -37,12 +39,12 @@ jobs:
         working-directory: frontend
         run: npm run build:offline
       - name: Build offline Android debug APK
-        working-directory: frontend/android
-        run: ./gradlew --no-daemon :app:assembleOfflineDebug
+        working-directory: .
+        run: ./gradlew --no-daemon :app:testOfflineDebugUnitTest :app:assembleOfflineDebug
       - name: Assert APK has no Internet permission or network SDK
-        run: bash scripts/android/check-offline.sh frontend/android/app/build/outputs/apk/offline/debug/app-offline-debug.apk
+        run: bash scripts/android/check-offline.sh app/build/outputs/apk/offline/debug/app-offline-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: openGym-offline-debug
-          path: frontend/android/app/build/outputs/apk/offline/debug/*.apk
+          path: app/build/outputs/apk/offline/debug/*.apk

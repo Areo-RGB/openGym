@@ -18,7 +18,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 OUT=${4:-$PWD}
 : "${ANDROID_HOME:?set ANDROID_HOME}"
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-cd "$ROOT/frontend/android"
+cd "$ROOT"
 VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle)
 APK="openGym-WearOS-watch-only-$VER.apk"
 GRADLE=(./gradlew --no-daemon ${GRADLE_ARGS:-})

@@ -8,7 +8,7 @@
 # regardless of schedule.
 #
 # Only manifests that actually exist here are listed. Deliberately NOT covered:
-#   - gradle (frontend/android) and cocoapods (frontend/ios) — Capacitor generates those shells
+#   - gradle (repository root) and cocoapods (frontend/ios) — Capacitor generates those shells
 #     and pins the native versions to the @capacitor/* npm packages. Bumping them independently
 #     desyncs the two and breaks the mobile build; they follow the npm update instead.
 version: 2

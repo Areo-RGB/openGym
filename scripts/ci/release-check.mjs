@@ -17,8 +17,8 @@ const read = (p) => { try { return readFileSync(p, 'utf8') } catch { return '' }
 const found = {
   'frontend/package.json': JSON.parse(read('frontend/package.json') || '{}').version,
   'api/package.json': JSON.parse(read('api/package.json') || '{}').version,
-  'Android versionName': /versionName\s+"([^"]+)"/.exec(read('frontend/android/app/build.gradle'))?.[1],
-  'Android versionCode': /versionCode\s+(\d+)/.exec(read('frontend/android/app/build.gradle'))?.[1],
+  'Android versionName': /versionName\s+"([^"]+)"/.exec(read('app/build.gradle'))?.[1],
+  'Android versionCode': /versionCode\s+(\d+)/.exec(read('app/build.gradle'))?.[1],
   'iOS MARKETING_VERSION': [...new Set([...read('frontend/ios/App/App.xcodeproj/project.pbxproj').matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((m) => m[1]))].join(', '),
   'Garmin manifest version': /<iq:application [^>]*version="([^"]+)"/.exec(read('frontend/garmin/manifest.xml'))?.[1],
   'iOS build number': [...new Set([...read('frontend/ios/App/App.xcodeproj/project.pbxproj').matchAll(/CURRENT_PROJECT_VERSION = ([^;]+);/g)].map((m) => m[1]))].join(', '),

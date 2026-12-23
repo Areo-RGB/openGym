@@ -11,4 +11,4 @@
 *.template text eol=lf
 Dockerfile text eol=lf
 **/Dockerfile text eol=lf
-frontend/android/gradlew text eol=lf
+gradlew text eol=lf

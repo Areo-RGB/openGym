@@ -38,7 +38,7 @@ import { PACK_QUALITIES, FIGURES, packId, packDrawingId } from '../../frontend/s
 import { drawingsFor } from '../media/make-pack-manifests.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-export const ANDROID = path.join(ROOT, 'frontend/android')
+export const ANDROID = ROOT
 // Play's limit is 1.5 GB per asset pack; a margin below it for the pack's own overhead.
 export const PART_MAX_BYTES = 1400 * 1024 * 1024
 const PROBE_EX = '0001'   // lib/anim-packs.js probeFor: the drawing the app checks a pack by

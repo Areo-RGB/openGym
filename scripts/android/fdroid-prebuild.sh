@@ -19,9 +19,9 @@ cd "$(dirname "$0")/../../frontend"
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build:mobile
 
-sed -i '/capacitor-mlkit-barcode-scanning/d' android/capacitor.settings.gradle android/app/capacitor.build.gradle
+sed -i '/capacitor-mlkit-barcode-scanning/d' ../capacitor.settings.gradle ../app/capacitor.build.gradle
 rm -rf node_modules/@capacitor-mlkit/barcode-scanning/android
-if grep -q mlkit android/capacitor.settings.gradle android/app/capacitor.build.gradle; then
+if grep -q mlkit ../capacitor.settings.gradle ../app/capacitor.build.gradle; then
   echo "the ML Kit plugin is still in the Gradle build"; exit 1
 fi
 echo "fdroid prebuild: phone bundle built, ML Kit plugin out of the Gradle build"

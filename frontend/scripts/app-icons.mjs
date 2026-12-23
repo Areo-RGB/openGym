@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url'
 import { APP_ICON_VARIANTS } from '../src/lib/app-icon-variants.js'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const RES = 'android/app/src/main/res'
+const RES = '../app/src/main/res'
 
 // Launcher icon in px per density (48 dp), and the adaptive layer (108 dp) beside it.
 export const DENSITIES = { ldpi: 0.75, mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }

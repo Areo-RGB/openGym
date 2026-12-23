@@ -10,7 +10,7 @@ import { APP_ICON_VARIANTS } from '../src/lib/app-icon-variants.js'
 
 const read = rel => readFileSync(join(ROOT, rel), 'utf8')
 const ALT = APP_ICON_VARIANTS.filter(v => v.id !== 'default')
-const RES = 'android/app/src/main/res'
+const RES = '../app/src/main/res'
 
 describe('generated icon files', () => {
   it('are all committed', () => {
@@ -123,7 +123,7 @@ describe('the Christmas icon', () => {
 })
 
 describe('Android launcher aliases', () => {
-  const manifest = read('android/app/src/main/AndroidManifest.xml')
+  const manifest = read('../app/src/main/AndroidManifest.xml')
   const main = manifest.match(/<activity\b[\s\S]*?android:name="\.MainActivity"[\s\S]*?(\/>|<\/activity>)/)[0]
   const aliases = [...manifest.matchAll(/<activity-alias\b([\s\S]*?)<\/activity-alias>/g)].map(m => m[1])
   const launchers = aliases.filter(a => /android\.intent\.category\.LAUNCHER/.test(a))
@@ -149,12 +149,12 @@ describe('Android launcher aliases', () => {
   })
 
   it('the plugin knows the same aliases and is registered', () => {
-    const java = read('android/app/src/main/java/ch/duartesantos/opengym/AppIcons.java')
+    const java = read('../app/src/main/java/ch/duartesantos/opengym/AppIcons.java')
     const list = name => JSON.parse('[' + java.match(new RegExp(`${name} = \\{([^}]*)\\}`))[1] + ']')
     expect(list('IDS')).toEqual(APP_ICON_VARIANTS.map(v => v.id))
     expect(list('ALIASES')).toEqual(APP_ICON_VARIANTS.map(v => v.android))
     // In main, not in FlavorPlugins: the sideload and the Play build both have it.
-    expect(read('android/app/src/main/java/ch/duartesantos/opengym/MainActivity.java')).toContain('registerPlugin(AppIconPlugin.class);')
+    expect(read('../app/src/main/kotlin/ch/duartesantos/opengym/MainActivity.kt')).toContain('registerPlugin(AppIconPlugin::class.java)')
   })
 })
 

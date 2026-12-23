@@ -19,7 +19,7 @@ import { checkAppMedia, loadCatalogue } from './check-app-media.mjs'
 
 const COPIES = [
   'dist',
-  'android/app/src/main/assets/public',
+  '../app/src/main/assets/public',
   'ios/App/App/public',
 ]
 

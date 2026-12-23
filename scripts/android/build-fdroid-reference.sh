@@ -28,13 +28,13 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 git clone -q --no-checkout "$ROOT" "$WORK/src"
 git -C "$WORK/src" checkout -q "$TAG"
-rm -rf "$WORK/src/frontend/android/wear"
+rm -rf "$WORK/src/wear"
 clean_env=(env -i "PATH=$PATH" "HOME=$HOME" "ANDROID_HOME=$ANDROID_HOME" ${JAVA_HOME:+"JAVA_HOME=$JAVA_HOME"} "LANG=C.UTF-8")
 "${clean_env[@]}" "$WORK/src/scripts/android/fdroid-prebuild.sh"
-(cd "$WORK/src/frontend/android" && "${clean_env[@]}" ./gradlew --no-daemon ${GRADLE_ARGS:-} :app:assembleFdroidRelease)
+(cd "$WORK/src" && "${clean_env[@]}" ./gradlew --no-daemon ${GRADLE_ARGS:-} :app:assembleFdroidRelease)
 
-VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' "$WORK/src/frontend/android/app/build.gradle")
-UNSIGNED="$WORK/src/frontend/android/app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk"
+VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' "$WORK/src/app/build.gradle")
+UNSIGNED="$WORK/src/app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk"
 if [ -n "${FDROID_UNSIGNED:-}" ]; then
   cmp -s "$UNSIGNED" "$FDROID_UNSIGNED" && echo "same bytes as $FDROID_UNSIGNED" || { echo "differs from $FDROID_UNSIGNED" >&2; exit 1; }
 fi

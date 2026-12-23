@@ -4,14 +4,15 @@
 import { describe, expect, it } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { checkMobileBundle } from './check-mobile-bundle.mjs'
 
 const MOBILE_HTML = '<head><meta name="opengym-flavor" content="mobile"><script type="module" crossorigin src="./assets/index-BKpgfSzf.js"></script><link rel="stylesheet" href="./assets/index-x.css"></head>'
 const WEB_HTML = '<head><script type="module" crossorigin src="./assets/index-C_XIl0Rk.js"></script><link rel="stylesheet" href="./assets/index-x.css"></head>'
 
 const tree = (files) => {
-  const dir = mkdtempSync(join(tmpdir(), 'check-mobile-'))
+  const dir = join(mkdtempSync(join(tmpdir(), 'check-mobile-')), 'frontend')
+  mkdirSync(dir, { recursive: true })
   for (const [path, body] of Object.entries(files)) {
     mkdirSync(join(dir, path, '..'), { recursive: true })
     writeFileSync(join(dir, path), body)
@@ -27,18 +28,18 @@ const copy = (prefix, html, { sw = 'const CACHE = "og-1a2b3c"' } = {}) => ({
 })
 const check = files => {
   const dir = tree(files)
-  try { return checkMobileBundle(dir).map(p => p.replace(dir + '/', '')) }
-  finally { rmSync(dir, { recursive: true, force: true }) }
+  try { return checkMobileBundle(dir).map(p => relative(dir, p)) }
+  finally { rmSync(dirname(dir), { recursive: true, force: true }) }
 }
 
 describe('check-mobile-bundle', () => {
   it('passes a mobile build synced into android', () => {
-    expect(check({ ...copy('dist', MOBILE_HTML), ...copy('android/app/src/main/assets/public', MOBILE_HTML) })).toEqual([])
+    expect(check({ ...copy('dist', MOBILE_HTML), ...copy('../app/src/main/assets/public', MOBILE_HTML) })).toEqual([])
   })
 
   it('fails when the synced index.html is the web build (two builds into one dist/)', () => {
-    const problems = check({ ...copy('dist', WEB_HTML), ...copy('android/app/src/main/assets/public', WEB_HTML) })
-    expect(problems.some(p => p.startsWith('android/app/src/main/assets/public/index.html is not the mobile build'))).toBe(true)
+    const problems = check({ ...copy('dist', WEB_HTML), ...copy('../app/src/main/assets/public', WEB_HTML) })
+    expect(problems.some(p => p.startsWith('../app/src/main/assets/public/index.html is not the mobile build'))).toBe(true)
   })
 
   it('fails when index.html loads a chunk that is not there', () => {

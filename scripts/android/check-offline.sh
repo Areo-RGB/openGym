@@ -13,7 +13,7 @@
 #   CHECK_OFFLINE_SKIP_GRADLE=1 scripts/android/check-offline.sh app.apk   only part 2 (the tests)
 set -euo pipefail
 given=${1:+$(realpath -m "$1")}
-cd "$(dirname "$0")/../../frontend/android"
+cd "$(dirname "$0")/../.."
 if [ -n "$given" ] && [ ! -f "$given" ]; then echo "no such APK: $1"; exit 2; fi
 
 fail=0

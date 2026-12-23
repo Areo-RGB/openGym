@@ -50,7 +50,7 @@ done
 
 cd "$ROOT/frontend"
 VER=$(node -p "require('./package.json').version")
-GRADLE_VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' android/app/build.gradle)
+GRADLE_VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' ../app/build.gradle)
 [ "$VER" = "$GRADLE_VER" ] || { echo "package.json says $VER, build.gradle says $GRADLE_VER" >&2; exit 1; }
 
 # The phone build with one size of animations built in: the files and the size the page assumes,
@@ -58,7 +58,7 @@ GRADLE_VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' android/app/build.gradle)
 phone_build() {
   APP_MEDIA_DIR="$QUALITY_ROOT/$1" VITE_BUILTIN_CLIP_PX="$1" VITE_APK_VARIANT="${2:-standard}" npm run build:mobile
   local n
-  n=$(find android/app/src/main/assets/public/exercise-media/clip -name '*.webp' | wc -l)
+  n=$(find ../app/src/main/assets/public/exercise-media/clip -name '*.webp' | wc -l)
   [ "$n" -gt 6000 ] || { echo "the $1 px phone build has only $n animations" >&2; exit 1; }
 }
 
@@ -70,23 +70,23 @@ HD_BUILT="$OUT/.openGym-HD-$VER-sideload-unsigned.apk"
 OFFLINE_BUILT="$OUT/.openGym-Offline-$VER-unsigned.apk"
 if [ -z "${AAB_ONLY:-}" ]; then
 phone_build "$APK_PX" standard
-(cd android && ./gradlew --no-daemon $GRADLE_ARGS clean assembleSideloadRelease)
-cp android/app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk "$APK_BUILT"
+(cd .. && ./gradlew --no-daemon $GRADLE_ARGS clean assembleSideloadRelease)
+cp ../app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk "$APK_BUILT"
 # openGym Offline from the same 180 px phone build (the size F-Droid has); it never updates itself.
 if [ "$OFFLINE" != 0 ]; then
-  (cd android && ./gradlew --no-daemon $GRADLE_ARGS assembleOfflineRelease)
-  cp android/app/build/outputs/apk/offline/release/app-offline-release-unsigned.apk "$OFFLINE_BUILT"
+  (cd .. && ./gradlew --no-daemon $GRADLE_ARGS assembleOfflineRelease)
+  cp ../app/build/outputs/apk/offline/release/app-offline-release-unsigned.apk "$OFFLINE_BUILT"
   AAPT2="$BT/aapt2" CHECK_OFFLINE_SKIP_GRADLE=1 "$ROOT/scripts/android/check-offline.sh" "$OFFLINE_BUILT"
 fi
 if [ "$PLUS_PX" != 0 ]; then
   phone_build "$PLUS_PX" plus
-  (cd android && ./gradlew --no-daemon $GRADLE_ARGS assembleSideloadRelease)
-  cp android/app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk "$PLUS_BUILT"
+  (cd .. && ./gradlew --no-daemon $GRADLE_ARGS assembleSideloadRelease)
+  cp ../app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk "$PLUS_BUILT"
 fi
 if [ "$HD_PX" != 0 ]; then
   phone_build "$HD_PX" hd
-  (cd android && ./gradlew --no-daemon $GRADLE_ARGS assembleSideloadRelease)
-  cp android/app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk "$HD_BUILT"
+  (cd .. && ./gradlew --no-daemon $GRADLE_ARGS assembleSideloadRelease)
+  cp ../app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk "$HD_BUILT"
 fi
 fi
 
@@ -121,9 +121,9 @@ if [ -z "${NO_PACKS:-}" ]; then
 else
   trap 'rm -f "$APK_BUILT" "$PLUS_BUILT" "$HD_BUILT" "$OFFLINE_BUILT"' EXIT
 fi
-(cd android && ./gradlew --no-daemon $GRADLE_ARGS ${AAB_ONLY:+clean} bundlePlayRelease)
+(cd .. && ./gradlew --no-daemon $GRADLE_ARGS ${AAB_ONLY:+clean} bundlePlayRelease)
 
-AAB_IN=android/app/build/outputs/bundle/playRelease/app-play-release.aab
+AAB_IN=../app/build/outputs/bundle/playRelease/app-play-release.aab
 
 # An app bundle is signed like a jar; Play checks it with the upload key and re-signs the APKs
 # it builds from it with the app signing key.

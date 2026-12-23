@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const frontend = join(dirname(fileURLToPath(import.meta.url)), '..')
-const androidRoot = join(frontend, 'android/app/src/main/res')
+const androidRoot = join(frontend, '../app/src/main/res')
 const iosRoot = join(frontend, 'ios/App/App')
 const androidEnglish = {
   rest_countdown_channel_name: 'Rest countdown',
